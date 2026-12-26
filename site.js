@@ -275,12 +275,12 @@ const lumiere = (() => {
   const remplace = () => { if (lumiere?.draw === doux.draw) return; const d = document.createElement('div'); d.className = 'lumiere'; d.style.cssText = cv.style.cssText; Object.assign(d.dataset, cv.dataset); root.classList.remove('stone'); cv.replaceWith(d); lumiere.cv = doux.cv = d; lumiere.set = doux.set; lumiere.draw = doux.draw; if (cur) doux.set(teintes); };
   cv.addEventListener('webglcontextlost', remplace);
   const VS = 'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
-  const STONE = `precision highp float;varying vec2 u;uniform vec2 R;uniform mat3 M;uniform vec3 C[4];uniform vec2 O;uniform float Z;
+  const STONE = `precision highp float;varying vec2 u;uniform vec2 R;uniform mat3 M;uniform vec3 C[4];uniform vec2 O;uniform float Z,E;
     const int N=17;uniform vec4 P[17];
     vec3 rgb(vec3 c){float l=c.x+.3963377774*c.y+.2158037573*c.z,m=c.x-.1055613458*c.y-.0638541728*c.z,s=c.x-.0894841775*c.y-1.291485548*c.z;l=l*l*l;m=m*m*m;s=s*s*s;vec3 r=vec3(4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s);r=clamp(r,0.,1.);return mix(1.055*pow(r,vec3(1./2.4))-.055,r*12.92,step(r,vec3(.0031308)));}
     vec4 env(vec3 d){vec4 w;w.x=exp(-3.2*(1.-dot(d,normalize(vec3(.85,.5,.2)))));w.y=exp(-3.6*(1.-dot(d,normalize(vec3(.25,-.8,.45)))));w.z=exp(-3.4*(1.-dot(d,normalize(vec3(-.8,-.1,-.5)))));w.w=exp(-4.2*(1.-dot(d,normalize(vec3(-.2,.9,-.35)))));return w;}
     void main(){
-      vec2 q=(u-.5)*R/min(R.x,R.y)*Z+O;vec3 ro=M*vec3(q,4.),rd=normalize(M*vec3(q*.05,-1.));
+      vec2 q=(u-.5)*R/min(R.x,R.y)*Z*vec2(1.,E)+O;vec3 ro=M*vec3(q,4.),rd=normalize(M*vec3(q*.05,-1.));
       float a=-1e3,a2=-1e3,b=1e3;vec3 n=vec3(0.),x=vec3(0.);
       for(int i=0;i<N;i++){float k=dot(P[i].xyz,rd),t=(P[i].w-dot(P[i].xyz,ro))/k;if(k<0.){if(t>a){a2=a;a=t;n=P[i].xyz;}else if(t>a2)a2=t;}else if(t<b){b=t;x=P[i].xyz;}}
       vec3 white=vec3(1.,0.,0.);if(a>b){gl_FragColor=vec4(1.);return;}
@@ -294,6 +294,7 @@ const lumiere = (() => {
   const PAGE = `precision highp float;varying vec2 u;uniform sampler2D T;uniform vec2 S;uniform float K,G;
     float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     void main(){vec2 e=.75/S;vec3 c=(texture2D(T,u+e).rgb+texture2D(T,u-e).rgb+texture2D(T,u+vec2(e.x,-e.y)).rgb+texture2D(T,u+vec2(-e.x,e.y)).rgb)*.25;c=mix(vec3(1.),c,K);gl_FragColor=vec4(c+(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+17.3)-1.)*G,1.);}`;
+  let lu = -1e4; const doigt = matchMedia('(hover: none) and (pointer: coarse)').matches;
   const make = fs => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); const c = {}; return { p, pret: () => !cote || gl.getProgramParameter(p, cote.COMPLETION_STATUS_KHR), u: n => c[n] ??= gl.getUniformLocation(p, n) }; };
   const A = make(STONE), D = make(BLUR), B = make(PAGE); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const buf = [0, 1].map(() => ({ t: gl.createTexture(), f: gl.createFramebuffer() })); let w = 0, h = 0, W = 0, H = 0;
@@ -308,12 +309,14 @@ const lumiere = (() => {
     if (!cur) return; if (!vif) { if (![A, D, B].every(q => q.pret())) return; vif = true; force = wish * .6; const px = new Uint8Array(4), d = [0, 1, 2].map(() => { const a = performance.now(); draw(t, scroll); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a; }), ms = Math.min(d[1], d[2]); root.dataset.lumiere = ms.toFixed(1); if (ms > 15) { faible = 2; remplace(); gl.getExtension('WEBGL_lose_context')?.loseContext(); return; } if (ms > 6) { faible = 1; w = 0; size(); } root.classList.add('stone'); } for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) cur[i][j] += (aim[i][j] - cur[i][j]) * .035; force += (wish - force) * .035; if (main.x > -1e3) { px = main.x / innerWidth - .5; py = main.y / innerHeight - .5; } mx += (px - mx) * .03; my += (py - my) * .03;
     const a = t * .045 + scroll * .10 + mx * .16, b = .55 + .32 * Math.sin(t * .031) + my * .12, c = t * .02, [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
     const m = [ca * cc - sa * cb * sc, sa * cc + ca * cb * sc, sb * sc, -ca * sc - sa * cb * cc, -sa * sc + ca * cb * cc, sb * cc, sa * sb, -ca * sb, cb];
-    gl.bindFramebuffer(gl.FRAMEBUFFER, buf[0].f); gl.viewport(0, 0, w, h); gl.useProgram(A.p); gl.uniform2f(A.u('R'), w, h); gl.uniformMatrix3fv(A.u('M'), false, m); gl.uniform3fv(A.u('C[0]'), cur.flat()); gl.uniform4fv(A.u('P[0]'), pl); gl.uniform2f(A.u('O'), .26, .16); gl.uniform1f(A.u('Z'), 1.06); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, buf[0].f); gl.viewport(0, 0, w, h); gl.useProgram(A.p); gl.uniform2f(A.u('R'), w, h); gl.uniformMatrix3fv(A.u('M'), false, m); gl.uniform3fv(A.u('C[0]'), cur.flat()); gl.uniform4fv(A.u('P[0]'), pl); gl.uniform2f(A.u('O'), .26, doigt ? 0 : .16); gl.uniform1f(A.u('E'), doigt ? Math.min(1, .72 * W / H / .5) : 1);   /* under a finger the stone is drawn out in height: its colours reach both edges of the screen */ gl.uniform1f(A.u('Z'), 1.06); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, buf[1].f); gl.bindTexture(gl.TEXTURE_2D, buf[0].t); gl.useProgram(D.p); gl.uniform2f(D.u('R'), w, h); gl.uniform2f(D.u('F'), .66 + .16 * Math.sin(t * .05), .56 + .22 * Math.cos(t * .037)); gl.uniform1f(D.u('Q'), 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, buf[0].f); gl.bindTexture(gl.TEXTURE_2D, buf[1].t); gl.uniform1f(D.u('Q'), .42); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, buf[0].t); gl.viewport(0, 0, W, H); gl.useProgram(B.p); gl.uniform2f(B.u('S'), w, h); gl.uniform1f(B.u('K'), force * souffle(t)); gl.uniform1f(B.u('G'), .009); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    /* on a touch screen: its colour at the top edge, for the strip behind the clock. Read while the page stands still, or now and then during a long movement */
+    const n = performance.now(); if (vif && doigt && n - lu > (n - remue > 250 ? 700 : 2500)) { lu = n; const l = new Uint8Array(w * 4), K = force * souffle(t); gl.bindFramebuffer(gl.FRAMEBUFFER, buf[0].f); gl.readPixels(0, Math.max(0, h - 1 - Math.round(h * 70 / H)), w, 1, gl.RGBA, gl.UNSIGNED_BYTE, l); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const s = [0, 0, 0]; for (let i = 0; i < w * 4; i++) if (i % 4 < 3) s[i % 4] += l[i]; lumiere.haut = s.map(v => Math.round(255 + (v / w - 255) * K)); }
   };
-  return { cv, set, draw, fixe: remplace };
+  return { cv, set, draw, fixe: remplace, haut: null };
 })();
 
 /* ---- one loop for everything */
@@ -367,7 +370,7 @@ marches = (() => {
   } };
 })(); marches?.mesure();
 
-const tete = $('.tete'), accueil = document.body.classList.contains('accueil'), bord = $('meta[name="theme-color"]'); let prev = scrollY, zone = null, clair = false, peint = 0, avant = 0, lent = 16, pas = 30, palier = 4e3;
+const tete = $('.tete'), accueil = document.body.classList.contains('accueil'), bord = $('meta[name="theme-color"]'); let teinte = '', prev = scrollY, zone = null, clair = false, peint = 0, avant = 0, lent = 16, pas = 30, palier = 4e3;
 function frame(now) {
   marches?.tic(now); lenis?.raf(now); const y = scrollY;
   for (const a of actes) if (y + H * 1.6 > a.top && y < a.top + a.h + H * .4) a.run(clamp((y - a.top) / Math.max(1, a.h - a.v)), now);
@@ -375,7 +378,9 @@ function frame(now) {
   if (t && t !== zone) { zone = t; const d = t.el.dataset; d.lum.split(',').forEach((c, i) => tete.style.setProperty('--l' + (i + 1), c)); if (d.encre) { tete.style.setProperty('--encre', d.encre); tete.style.setProperty('--vif', d.vif); } if (lumiere) { lumiere.set(d.lum.split(','), +d.force); if (calm) for (let i = 0; i < 90; i++) lumiere.draw(9, 0); } }
   const dt = now - avant; avant = now; if (dt < 200) lent += (dt - lent) * .04; if (lent > 21 && pas < 200 && now > palier) { pas *= 1.9; palier = now + 1200; if (pas >= 200) { faible = 2; lumiere?.fixe?.(); } } else if (lent < 17.6 && pas > 30 && now > palier + 14e3) { pas = Math.max(30, pas / 1.9); palier = now; }
   if (lumiere && !calm && now - peint > pas) { peint = now; lumiere.draw(now / 1000, y / H); }
-  let c = false; for (const s of sombres) if (s.top <= y + 40 && s.top + s.h > y + 60 && (s.el.classList.contains('fonce') || s.el.classList.contains('plein'))) c = true; if (c !== clair) { tete.classList.toggle('clair', clair = c); const q = !c ? '#ffffff' : actes.some(a => a.el.classList.contains('plein')) ? '#6d0d1c' : '#191b24'; if (bord) bord.content = q; root.style.backgroundColor = c ? q : ''; }
+  let c = false; for (const s of sombres) if (s.top <= y + 40 && s.top + s.h > y + 60 && (s.el.classList.contains('fonce') || s.el.classList.contains('plein'))) c = true; if (c !== clair) { tete.classList.toggle('clair', clair = c); const q = !c ? '#ffffff' : actes.some(a => a.el.classList.contains('plein')) ? '#6d0d1c' : '#191b24'; if (bord) bord.content = q; root.style.backgroundColor = c ? q : ''; teinte = ''; }
+  /* the strip behind the clock of a phone takes the colour of the page itself: the light, or the ground of the header when it is there */
+  if (!c && lumiere?.haut && root.classList.contains('stone')) { const barre = tete.classList.contains('voile') && !tete.classList.contains('haut'), k = barre ? tete.style.cssText.match(/--l[1-4]:\s*#[0-9a-f]{6}/gi)?.map(x => x.slice(-6)) : null, v = k?.length ? [0, 2, 4].map(i => Math.round(255 - k.reduce((n, x) => n + 255 - parseInt(x.slice(i, i + 2), 16), 0) / k.length * .08)) : lumiere.haut, q = `rgb(${v.join(', ')})`; if (q !== teinte) { teinte = q; root.style.backgroundColor = q; if (bord) bord.content = q; } }
   if (Math.abs(y - prev) > 6) { tete.classList.toggle('haut', y > prev && y > (small() ? 24 : 80) && !tete.classList.contains('ouvert')); prev = y; }
   tete.classList.toggle('voile', y > (accueil ? H * .58 : 16));
   requestAnimationFrame(frame);

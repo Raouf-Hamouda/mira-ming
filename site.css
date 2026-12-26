@@ -559,6 +559,7 @@ figcaption span { color: var(--vif); }
    Its browser shows the page behind the clock and behind its own bar at the foot, unless something is pinned to that edge: then it paints a plain band there. So on a touch screen nothing touches the edge:
    the light belongs to the page and is taller than the window on both sides, the header stands seven points lower and only its ground reaches the top, and when it has gone away it is really gone */
 @media (hover: none) and (pointer: coarse) {
+  :root { transition: background-color .3s linear; }
   body { position: relative; min-height: 100svh; }
   .ciel { display: block; position: absolute; inset: -90px 0 0; z-index: -1; overflow: clip; pointer-events: none; }
   .lumiere { display: block; position: sticky; inset: auto; top: -90px; height: calc(100vh + 180px); height: calc(100lvh + 180px); }
