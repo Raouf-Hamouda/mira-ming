@@ -57,7 +57,7 @@ p { text-wrap: pretty; }
 @keyframes retrace { from { background-size: 0 1px; background-position: 0 100%; } to { background-size: 100% 1px; background-position: 0 100%; } }
 /* the way to a whole page is a sentence in the size of a title */
 .suite { padding: 0 var(--marge); font-size: var(--T); font-weight: 200; line-height: 1; letter-spacing: 0; }
-.suite a { background: linear-gradient(104deg, var(--l1), var(--l4) 30%, var(--l2) 60%, var(--l3)) 100% 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 1.6s var(--pose); }
+.suite a { padding-block: .22em; background: linear-gradient(104deg, var(--l1), var(--l4) 30%, var(--l2) 60%, var(--l3)) 100% 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position 1.6s var(--pose); }
 @media (hover: hover) { .suite a:hover { background-position: 0 0; } }
 
 .saut { position: fixed; left: var(--marge); top: -60px; z-index: 60; background: #fff; padding: 8px 12px; }
@@ -90,7 +90,9 @@ p { text-wrap: pretty; }
 .pose { opacity: 0; transform: translateY(26px) scale(1.03); transition: opacity 1s var(--pose), transform 1.5s var(--pose); transition-delay: calc(var(--i, 0) * 70ms); }
 .pose.la { opacity: 1; transform: none; }
 [data-tenu]:not(.la) .pose, .pose[data-tenu]:not(.la), [data-tenu]:not(.la) .lignes > span > span { transition-duration: .1s; transition-delay: 0s; }   /* a text leaves at once: nothing comes over it */
-.lignes > span { display: block; overflow: clip; overflow-clip-margin: .16em; }
+/* the line hides below its own box until it comes up. Safari does not know overflow-clip-margin and cut the tops of the letters: the box is drawn with clip-path, wider than any letter, and opens fully once the line stands */
+.lignes > span { display: block; clip-path: inset(-.26em -1em -.1em); }
+.lignes.la > span { clip-path: inset(-1em); transition: clip-path 0s calc(var(--i, 0) * 85ms + 1.15s); }
 .lignes > span > span { display: block; transform: translateY(116%) rotate(2.2deg); transform-origin: 0 100%; transition: transform 1.3s var(--pose); transition-delay: calc(var(--i) * 85ms); }
 .lignes.la > span > span { transform: none; }
 :root:not(.js) :is(.pose, .vent, .lignes > span > span, .parole .m) { opacity: 1; transform: none; }
@@ -130,7 +132,7 @@ figcaption span { color: var(--vif); }
 /* a note stands at the edge of the page; a thread of light, drawn in site.js, runs to it from the very point it speaks of (--px, --py: place in the picture) */
 .couches { position: absolute; inset: 0; --Z: 1.16; --lc: 17em; }
 .couches li { --x: calc((.5 + (var(--px) - .5) * var(--Z)) * var(--cadre)); --y: calc((.625 + (var(--py) - .5) * var(--Z)) * var(--cadre)); position: absolute; top: calc(var(--y) - .74em); font-size: min(var(--t), 2.4vh); width: min(var(--lc), 50vw - var(--cadre) * .345 - var(--marge)); opacity: 0; transition: opacity .16s linear; }
-.couches li.la { opacity: 1; transition-duration: .9s; }
+.couches li.la { opacity: 1; transition: opacity .5s ease-out; }
 .couches .d { left: calc(50% + 50vw - var(--marge)); translate: -100% 0; } .couches .g { left: calc(50% - 50vw + var(--marge)); text-align: right; }
 .couches b { font-weight: 200; font-size: clamp(26px, min(2.5vw, 4.8vh), 46px); line-height: 1; letter-spacing: 0; display: block; color: var(--vif); margin: -.24em 0 .3em; }
 /* the same notes on the page of the piece */
@@ -230,7 +232,7 @@ figcaption span { color: var(--vif); }
 .orsay { grid-area: 1 / 2 / 3 / 3; height: 100vh; min-height: 600px; overflow: clip; }
 .orsay img { width: 100%; height: 112%; object-fit: cover; object-position: 44% 30%; }
 .zh { font-size: 22vw; font-weight: 200; line-height: 1; letter-spacing: 0; }
-.elle .zh { grid-area: 1 / 1; margin: 4vh 0 5vh calc(var(--marge) - .05em); width: 1.08em; line-height: 1.02; font-size: min(20.5vw, 28.5vh); }
+.elle .zh { grid-area: 1 / 1; padding: .24em 0 .12em; margin: calc(4vh - .24em) 0 calc(5vh - .12em) calc(var(--marge) - .05em); width: 1.08em; line-height: 1.02; font-size: min(20.5vw, 28.5vh); }
 .elle .corps { grid-area: 2 / 1; align-self: end; padding: 0 2.4vw 5vh var(--marge); }
 
 /* 9. how a jewel is made: five moments, one image each */
@@ -323,7 +325,7 @@ figcaption span { color: var(--vif); }
 /* the artist, on her own page */
 .visage { position: relative; min-height: 100vh; display: grid; grid-template-columns: 1fr 50vw; align-items: end; }
 .visage figure { grid-column: 2; height: calc(100vh - 112px); margin-top: 112px; min-height: 520px; overflow: clip; } .visage figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
-.visage .zh { --c: min(17.4vw, 35vh); position: absolute; left: calc(50vw - var(--air) - var(--c) * 1.02); top: 11vh; font-size: var(--c); width: 1.06em; line-height: 1.02; }
+.visage .zh { --c: min(17.4vw, 35vh); position: absolute; left: calc(50vw - var(--air) - var(--c) * 1.02); top: 11vh; padding: .24em 0 .12em; margin: -.24em 0 -.12em; font-size: var(--c); width: 1.06em; line-height: 1.02; }
 .visage h1 { position: absolute; left: var(--marge); top: clamp(130px, 19vh, 190px); font-size: 9.4vw; margin-left: -.05em; max-width: 3.4em; }
 .visage .corps { grid-area: 1 / 1; padding: 0 0 6vh var(--marge); max-width: min(24em, 27vw); }
 .chemin { position: relative; padding: 7vh var(--marge) 6vh; }
@@ -365,9 +367,9 @@ figcaption span { color: var(--vif); }
 @media (hover: hover) { .fleur:hover img { transform: scale(1.03) rotate(-1deg); } }
 .f1 { --w: min(53vw, 95vh); width: var(--w); left: calc(52vw - var(--w) / 2); top: calc(9vh - var(--w) * .06); } .f2 { width: min(23vw, 42vh); right: 1.6vw; top: 9vh; z-index: 0; }
 .une .corps { position: absolute; left: var(--marge); top: calc(clamp(130px, 18vh, 180px) + 7.6vw); z-index: 2; width: min(23em, 23vw); } .une .corps span { color: var(--vif); }
-.annee { position: relative; padding: 0 var(--marge); }
-.annee .lumi { font-size: 26vw; font-weight: 200; line-height: .74; letter-spacing: 0; padding: .1em 0 .1em; margin: 0 0 .02em -.02em; }
-.annee.a0 .lumi { font-size: 15vw; padding: .2em 0 .24em; margin-bottom: 0; }
+.annee { position: relative; display: flow-root; padding: 0 var(--marge); }
+.annee .lumi { font-size: 26vw; font-weight: 200; line-height: .74; letter-spacing: 0; padding: .24em 0 .1em; margin: -.14em 0 .02em -.02em; }
+.annee.a0 .lumi { font-size: 15vw; padding: .34em 0 .24em; margin-bottom: 0; }
 .annee .rangee { position: relative; z-index: 1; } .annee + .annee { margin-top: 5vh; }
 .vole { position: absolute; z-index: 2; pointer-events: none; height: auto; } .v1 { width: 15vw; right: 5vw; top: 0; } .v2 { width: 17vw; right: 9vw; top: -3vw; }
 
@@ -459,7 +461,7 @@ figcaption span { color: var(--vif); }
   .objet .nomp { font-size: 15px; line-height: 1.3; }
 
   .cygne { display: block; padding: 2vh var(--marge) 0; min-height: 0; } .buste { display: block; width: 84vw; margin: 0 0 6px -2vw; } .cygne h2 { font-size: 21vw; margin: 0 0 .24em; } .scene-prix { margin: 5vh calc(var(--marge) * -1) 0; }
-  .elle { display: block; margin-top: 7vh; } .orsay { height: 118vw; min-height: 0; } .orsay img { object-position: 46% 30%; } .elle .zh { font-size: 43vw; width: auto; line-height: 1; margin: 26px 0 0 .06em; white-space: nowrap; } .elle .corps { padding: 2vh var(--marge) 0; }
+  .elle { display: block; margin-top: 7vh; } .orsay { height: 118vw; min-height: 0; } .orsay img { object-position: 46% 30%; } .elle .zh { font-size: 43vw; width: auto; line-height: 1; margin: calc(26px - .24em) 0 -.12em .06em; white-space: nowrap; } .elle .corps { padding: 2vh var(--marge) 0; }
 
   .fil { height: 330vh; margin-top: 6vh; } .fil .scene { grid-template-columns: 1fr; grid-template-rows: 50svh 1fr; } .liste { padding: max(22px, 2.6svh) var(--marge) calc(var(--bord) + max(18px, 3svh)); justify-content: flex-start; gap: 1svh; } .liste > p { margin-top: auto; } .liste li :is(h2, h3) { font-size: min(10.4vw, 5svh); line-height: 1.12; } .liste li p { font-size: 15px; line-height: 1.42; }
   .nouvelles { padding-top: 5vh; } .nouvelles > h2 { font-size: 20vw; margin: 0 0 .2em -.04em; }
@@ -478,7 +480,7 @@ figcaption span { color: var(--vif); }
   .main-l, .main-l.seule { grid-template-columns: 1fr; margin-top: 3vh; } .main-l > .poeme, .matieres-l { padding: 0 var(--marge); font-size: 6.6vw; } .matieres-l { font-size: var(--t); } .matieres-l b { font-size: 9vw; } .main-l.seule .lumi, .main-l.photo .lumi { font-size: 13vw; margin: -7vw var(--marge) 0; padding-right: 0; } .main-l.photo { grid-template-columns: 1fr; } .main-l.photo .lumi { margin-top: 3vw; font-size: 11vw; } .main-l .manege { width: 100vw; margin-bottom: 5vh; }
   .photos { padding-top: 5vh; } .prochaine { min-height: 0; display: block; padding: 5vh var(--marge) 0; } .prochaine b { display: block; font-size: calc(var(--fm) * 1vw); max-width: none; margin-bottom: 14px; } .prochaine img { max-width: 100%; height: auto; max-height: 52svh; margin: 0 auto; } .prochaine .lien { margin-bottom: 1em; }
 
-  .visage { display: block; min-height: 0; padding-top: var(--tete); } .visage .corps { max-width: none; } .visage figure { height: min(124vw, 100svh - var(--tete) - 40px); margin-top: 0; min-height: 0; } .visage .zh { position: relative; left: 0; top: 0; --c: 44vw; font-size: 44vw; width: auto; line-height: 1; margin: 28px 0 0 .06em; white-space: nowrap; } .visage h1 { position: static; font-size: 18vw; max-width: none; padding: 0 var(--marge); } .visage .corps { padding: 1vh var(--marge) 0; max-width: none; }
+  .visage { display: block; min-height: 0; padding-top: var(--tete); } .visage .corps { max-width: none; } .visage figure { height: min(124vw, 100svh - var(--tete) - 40px); margin-top: 0; min-height: 0; } .visage .zh { position: relative; left: 0; top: 0; --c: 44vw; font-size: 44vw; width: auto; line-height: 1; margin: calc(28px - .24em) 0 -.12em .06em; white-space: nowrap; } .visage h1 { position: static; font-size: 18vw; max-width: none; padding: 0 var(--marge); } .visage .corps { padding: 1vh var(--marge) 0; max-width: none; }
   .chemin { padding-top: 6vh; } .chemin ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7vw 5vw; margin-top: 28px; } .chemin .elle-meme { min-height: 56vw; } .chemin li img { height: 27vw; } .chemin h3 { font-size: 6.8vw; } .chemin li p { font-size: 15px; line-height: 1.42; }
   .plein-cadre { height: 78svh; margin-top: 2vh; } .plein-cadre img { object-position: 42% 40%; } .plein-cadre h2 { font-size: 17vw; }
   .paroles { display: flex; flex-direction: column; align-items: stretch; gap: 4vh; padding-top: 4vh; } .paroles figure { margin: 0 calc(var(--marge) * -1) !important; } .paroles h2 { font-size: 12.4vw; }

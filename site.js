@@ -112,7 +112,7 @@ class Fil {
   trace(now, dt, vu, a, b) {
     /* without a graphics card it is drawn once, whole, and only its opacity changes */
     if (faible > 1) { if (vu !== this.vu) { this.vu = vu; this.cv.style.transition = 'opacity ' + (vu ? '.9s .1s' : '.16s'); this.cv.style.opacity = vu ? 1 : 0; } if (!vu) return; this.u = 1; }
-    const u = this.u = faible > 1 ? 1 : clamp(this.u + (vu ? dt / 1.15 : -dt / .22)); if (!u) { if (this.was) { this.was = ''; this.c.setTransform(1, 0, 0, 1, 0, 0); this.c.clearRect(0, 0, this.w, this.h); } return; }
+    const u = this.u = faible > 1 ? 1 : clamp(this.u + (vu ? dt / .95 : -dt / .22)); if (!u) { if (this.was) { this.was = ''; this.c.setTransform(1, 0, 0, 1, 0, 0); this.c.clearRect(0, 0, this.w, this.h); } return; }
     const fige = calm || faible > 1, t = fige ? 3 : now / 1000 + this.g, cle = `${a[0].toFixed(1)} ${a[1].toFixed(1)} ${b[0]} ${b[1]} ${u.toFixed(3)}`; if (fige && cle === this.was) return; this.was = cle;
     const M = 30, x0 = Math.min(a[0], b[0]) - M, y0 = Math.min(a[1], b[1]) - M, R = Math.min(devicePixelRatio || 1, [2, 1.5, 1][faible]), w = Math.ceil((Math.abs(a[0] - b[0]) + 2 * M) / 60) * 60 * R, h = Math.ceil((Math.abs(a[1] - b[1]) + 2 * M) / 60) * 60 * R, c = this.c;
     if (w > this.w || h > this.h) { this.w = this.cv.width = Math.max(w, this.w); this.h = this.cv.height = Math.max(h, this.h); this.cv.style.width = this.w / R + 'px'; this.cv.style.height = this.h / R + 'px'; } else { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.w, this.h); }
@@ -147,7 +147,7 @@ const ACTES = {
     let etat = 'loin', t0 = performance.now(), from = 0, x = 0, vite = 1, last = performance.now(), gust = 0, tour = 0, haut = false, pw = 0, dit = -1, ici = null, mots = [];
     /* its postures along the scene: small, so that nothing it says is ever covered */
     const GRAND = [[0, [1, 0, 0, 0, 0, 0]], [.15, [1.13, -1, -6, -2, 0, 0]], [.23, [1.16, -3, -15, -6, .004, 0]], [.31, [1.17, 2.5, -17, 5, .004, 0]], [.39, [1.17, 3.5, 13, 8, -.004, 0]], [.48, [1.17, -3, 16, -7, -.004, 0]], [.62, [1.16, 0, 0, 0, 0, 0]], [1, [1.16, 0, 0, 0, 0, 0]]];
-    const PETIT = [[0, [1, 0, 0, 0, 0, 0]], [.12, [1.05, -2, 4, 0, 0, -.01]], [.21, [1.1, -6, 13, -7, .02, -.035]], [.337, [1.12, 7, 17, 4, .035, -.04]], [.464, [1.13, -9, 7, -13, .015, -.05]], [.59, [1.1, 8, -15, -6, -.02, -.035]], [.66, [1.06, 0, 0, 0, 0, 0]], [1, [1.06, 0, 0, 0, 0, 0]]]; const hide = v => net.classList.toggle('non', v);
+    const PETIT = [[0, [1, 0, 0, 0, 0, 0]], [.12, [1.05, -2, 4, 0, 0, -.01]], [.21, [1.1, -6, 13, -7, .035, -.035]], [.337, [1.12, 7, 17, 4, -.0135, -.04]], [.464, [1.09, -9, 7, -13, .041, -.05]], [.59, [1.1, 8, -15, -6, -.036, -.035]], [.66, [1.06, 0, 0, 0, 0, 0]], [1, [1.06, 0, 0, 0, 0, 0]]]; const hide = v => net.classList.toggle('non', v);
     /* is image i of a path on this screen? what is never seen is neither waited for nor loaded */
     const la = (T, B, i) => { const k = box.clientWidth, X = innerWidth / 2 - k / 2 + T[i][0] * k + B[i][0] * k / 20, Y = box.offsetTop + k * .125 + T[i][1] * k + B[i][1] * k / 20; return X < innerWidth && X + B[i][2] * k / 20 > 0 && Y < innerHeight && Y + B[i][3] * k / 20 > 0; };
     const debut = () => { let i = 0; while (i < NA - 90 && !la(V.arrive, V.boites.arrive, i)) i++; return Math.max(0, i - 3); }, fin = () => { let i = ND - 1; while (i > 60 && !la(V.pars, V.boites.pars, i)) i--; return Math.min(ND - 1, i + 2); };
@@ -158,10 +158,12 @@ const ACTES = {
     if (calm || scrollY > innerHeight * 2.5) { etat = 'pose'; w.next = 1e12; } else hide(true);
     const run = (p, now) => {
       const dt = Math.min(.05, (now - last) / 1000), S = small() || debout(); last = now; if (Math.abs(p - pw) > .0012) { haut = p < pw; pw = p; }
-      const dehors = p > (S ? haut ? .785 : .665 : haut ? .765 : .695);   // on the way back up it returns as soon as the sentence has left its place
+      const but = run.but, n = li.length, part = but === (S ? n : 1) + 1;   // where a firm step takes the page: the name (0), a material (from 1) or the sentence, for which the butterfly leaves at once
+      const dehors = but !== null ? part || haut && dessous - scrollY < innerHeight * .8 : p > (S ? haut ? .785 : .665 : haut ? .765 : .695);   // on the way back up it returns as soon as the sentence has left its place
+      if (part && etat === 'pose' && w.beat) { w.beat = null; w.next = now + 9e3; }
       if (etat === 'loin' && tour) {   // gone once already: it comes back along the same way, its pictures are there. If they were given back, it is simply there
         hide(true); if (haut && !D.started && !econome) D.load(.25, D.suivi(0, fin())); if (!dehors) { if (D.ok.some(Boolean) && faible < 2) { etat = 'revient'; x = Math.min(ND, D.but) - 1; D.at = x; D.sens = -1; D.ahead(); } else { pose(0); box.animate([{ opacity: 0 }, { opacity: 1 }], 380); } }
-      } else if (etat === 'loin') { hide(true); if (dehors) t0 = now; else { if (!A.started && !econome) { from = tour ? Math.max(60, debut()) : debut(); A.load(.25, A.suivi(from, NA - 1)); } if (!P.started && A.done > A.but * .6) P.load(.25, descend()); const s = (NA - from) / 60; if (!econome) A.near(from); if (A.ombre.img !== undefined && P.ombre.img !== undefined && A.assez(s) && A.ok[from] && A.ok[from + 6]) { etat = 'arrive'; x = gust = from; vite = 1; } else if (now - t0 > 6500 || econome) { pose(); w.a = w.v = 0; w.next = now + 9e3; } } }
+      } else if (etat === 'loin') { hide(true); if (dehors) t0 = now; else { if (!A.started && !econome) { from = tour ? Math.max(60, debut()) : debut(); A.load(.25, A.suivi(from, NA - 1)); } if (!P.started && A.done > A.but * .6) P.load(.25, descend()); const s = (NA - from) / 60; if (!econome) A.near(from); if (A.ombre.img !== undefined && P.ombre.img !== undefined && A.assez(s) && A.ok[from] && A.ok[from + 6]) { etat = 'arrive'; x = gust = from; vite = 1; } else if (now - t0 > (p > .1 ? 1200 : 6500) || econome) { pose(); w.a = w.v = 0; w.next = now + 9e3; } } }
       if (etat === 'arrive') { vite += ((p > .05 ? 2 : 1) - vite) * Math.min(1, dt * 5); x += dt * 60 * vite; if (x >= NA - 1) { pose(); air.souffle(innerWidth / 2, 1.5, 420); quitte(); } else { const X = suit(V.arrive); box.style.opacity = tour ? seg(x - from, 0, 10) : ''; toile.put(A, x); if (x - gust > 10) { gust = x; if (X > 0 && X < innerWidth) air.souffle(X, .42, 230); } } }
       if (etat === 'pose') {
         D.vu = P.vu = now; if (p > .004) quitte(); const a = calm ? 0 : w.step(now, dt, p > .03, voisin(box)); if (a > .25 && toile.put(P, a / 52 * (NP - 1), true)) hide(true); else { hide(false); toile.vide(); }
@@ -172,10 +174,15 @@ const ACTES = {
       if (etat === 'pars') { x += Math.max(dt * 60, Math.min(5, pousse() * .3)); if (x >= Math.min(ND - 1, D.but)) { etat = 'loin'; t0 = now; tour = 1; toile.vide(); } else { suit(V.pars); toile.put(D, x); } }
       const o = ease(seg(p, .015, .2)); g.style.transform = `translateX(${(-o * (S ? 104 : 50)).toFixed(2)}vw)`; d.style.transform = `translateX(${(o * (S ? 104 : 50)).toFixed(2)}vw)`; leg.forEach(l => l.style.opacity = 1 - seg(p, .01, .07)); 
       const vise = calm || faible > 1 ? [mix(1, S ? 1.06 : 1.16, ease(seg(p, .04, .24))), 0, 0, 0, 0, 0] : entre(S ? PETIT : GRAND, p), doux = 1 - Math.exp(-dt * 8); ici = ici ? ici.map((v, i) => Math.abs(vise[i] - v) < 1e-4 ? vise[i] : v + (vise[i] - v) * doux) : vise; const large2 = box.clientWidth; tourne(bijou, ici, large2);
-      let der = -1; li.forEach((l, i) => { const la = etat === 'pose' && (S ? p > .15 + i * .127 && p < .268 + i * .127 : p > .18 + i * .08 && p < .685 - (3 - i) * .006); if (la) der = i; l.classList.toggle('la', la); if (mots[i]) fils[i].trace(now, dt, la && (faible < 2 || p > .245), place(l.pt, ici, large2), mots[i]); });
+      /* one material at a time on a phone, the four one after the other on a computer; during a step, the one it goes to is named at once */
+      const ou = run.lequel(p), depuis = now - run.parti; let der = -1; li.forEach((l, i) => { const la = etat === 'pose' && (but !== null ? S ? but === i + 1 && depuis > run.attend : but === 1 && depuis > 460 + i * 210 : S ? ou === i + 1 : p > .18 + i * .08 && p < .685 - (3 - i) * .006); if (la) der = i; l.classList.toggle('la', la); if (mots[i]) fils[i].trace(now, dt, la && (faible < 2 || but === null), place(l.pt, ici, large2), mots[i]); });
+      if (S ? der !== run.dit : (der === n - 1) !== (run.dit === n - 1)) run.lu = now; run.dit = der;
       if (der !== dit) { dit = der; if (der >= 0 && !calm && faible < 2 && etat === 'pose' && w.a < 2) w.bat(now, S ? 17 : 13, 1150); }   // a soft beat of the wings each time another part is named
       air.step();
     };
+    /* where the page holds along the scene, and which stop a position belongs to: 0 the name, then the materials, then the sentence */
+    run.but = null; run.attend = 90; run.parti = run.lu = 0; run.dit = -1; run.arrets = () => small() || debout() ? [.21, .337, .464, .59] : [.56];
+    run.lequel = p => { const A = run.arrets(), seul = A.length < 2; if (p < (seul ? .17 : .13)) return 0; if (p > (seul ? .695 : .665)) return A.length + 1; let k = 0; A.forEach((a, i) => { if (Math.abs(a - p) < Math.abs(A[k] - p)) k = i; }); return k + 1; };
     run.mesure = mesure; mesure(); return run;
   },
   analyse(el) {
@@ -297,12 +304,58 @@ const lumiere = (() => {
 
 /* ---- one loop for everything */
 const actes = $$('[data-acte]').map(el => { const run = ACTES[el.dataset.acte]?.(el); return { el, run, sc: $('.scene', el) }; }).filter(a => a.run), zones = $$('[data-lum]:not(.lumiere)').map(el => ({ el })), sombres = $$('.fonce, .baiser').map(el => ({ el }));
-let H = 0; const measure = () => { H = innerHeight; for (const a of actes) a.run.mesure?.(); for (const a of [...actes, ...zones, ...sombres]) { const b = a.el.getBoundingClientRect(); a.top = b.top + scrollY; a.h = b.height; a.v = a.sc?.offsetHeight ?? H; } };
+let H = 0, marches = null; const measure = () => { H = innerHeight; for (const a of actes) a.run.mesure?.(); for (const a of [...actes, ...zones, ...sombres]) { const b = a.el.getBoundingClientRect(); a.top = b.top + scrollY; a.h = b.height; a.v = a.sc?.offsetHeight ?? H; } marches?.mesure(); };
 measure(); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure); new ResizeObserver(measure).observe(document.body);
 if (lumiere) { const d = lumiere.cv.dataset; lumiere.set(d.lum.split(','), +d.force); lumiere.draw(performance.now() / 1000, scrollY / innerHeight); }
+/* ---- the first scene is read one gesture at a time: wheel, finger or key, the page goes to the next stop and holds there until what it shows has been seen. A strong gesture cannot jump over a material */
+marches = (() => {
+  const a = actes.find(x => x.run.arrets); if (!a) return null;
+  const run = a.run, phrase = $('.parole p'), geant = $('.chute .geant'), menu = $('.tete'); let S = [], va = null, t0 = -1e4, mis = false;
+  const rang = () => run.lequel(clamp((scrollY - a.top) / Math.max(1, a.h - a.v))), fin = () => S.length - 1;
+  const mesure = () => {
+    const L = a.h - a.v, i = va ? -1 : S.findIndex(s => Math.abs(s - scrollY) < 3), was = S.length; if (L < 60) { S = []; return; }
+    S = [0, ...run.arrets().map(p => a.top + p * L)]; if (phrase) { const b = phrase.getBoundingClientRect(), haut = b.top + scrollY, mot = geant ? geant.closest('.chute').getBoundingClientRect().top + scrollY + encre(geant, geant.closest('.scene'))[1] - (small() ? 0 : geant.offsetHeight / 2) : 1e9; S.push(Math.max(haut + b.height - H * .95, Math.min(haut - Math.max(H * .08, (H - b.height) / 2), mot - H - 2))); } else S.push(a.top + L);   // the whole sentence in the middle, and nothing yet of the word that follows
+    if (va) va.a = S[Math.min(va.k, fin())]; else if (i > 0 && i < fin() && was === S.length && Math.abs(S[i] - scrollY) > 2) scrollTo({ top: S[i], behavior: 'instant' });   // the window changed size: it stays on its stop
+  };
+  const dedans = d => S.length > 2 && !menu.classList.contains('ouvert') && (d > 0 ? scrollY < S[fin()] - 4 : scrollY > 2 && scrollY < S[fin()] + H * .12);
+  /* seen long enough to go on? */
+  const pret = now => { const dt = now - t0, k = va ? va.k : rang(), n = fin() - 1; return dt > 2600 || (k > 0 && k <= n ? (n > 1 ? run.dit === k - 1 && now - run.lu > 980 : run.dit === 3 && now - run.lu > 700) : dt > (k ? 900 : 450)); };
+  const pas = (d, now) => {
+    const k0 = va ? va.k : rang(), k = clamp(k0 + d, 0, fin()), loin = k === fin() || k0 === fin(); if (Math.abs(S[k] - scrollY) < 3) return;
+    va = { de: scrollY, a: S[k], k, t: now, d: calm ? 1 : loin ? 1250 : fin() < 3 ? 1350 : k && k0 ? 760 : 1000, f: k === fin() ? ease : out }; run.but = k; run.attend = k0 ? 90 : 400; run.parti = t0 = now;   // the first material waits until the name has left its place
+  };
+  /* wheel and trackpad: a gesture is new after a pause, when it turns back, or when it starts again while the one before is dying out */
+  let dernier = 0, sens = 0, pic = 0, creux = 0, egal = 0, avant = 0, attend = false;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const now = performance.now(), d = Math.sign(e.deltaY), f = Math.abs(e.deltaY) * [1, 16, H][e.deltaMode], neuf = now - dernier > 150 || d !== sens || pic > 30 && creux < pic * .5 && f > creux * 2 + 12;
+    if (neuf) { pic = creux = f; attend = false; } else if (f > pic) pic = creux = f; else creux = Math.min(creux, f); egal = f >= 40 && f === avant ? egal + 1 : 0; avant = f; dernier = now; sens = d;
+    if (!dedans(d)) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (neuf && now - t0 > 320 || d < 0 && !va && rang() === fin() || egal > 2 && now - t0 > 1100) attend = true;   // the last two: coming back up from the sentence, and a wheel with notches that keeps turning
+    if (attend && pret(now)) { attend = false; pas(d, now); }
+  }, { passive: false, capture: true });
+  /* a finger: one touch, one step, whatever its length */
+  let fx = 0, fy = 0, pris = 0, fait = false; const pose = e => { fx = e.touches[0].clientX; fy = e.touches[0].clientY; pris = e.touches.length > 1 ? -1 : 0; fait = false; };
+  const glisse = e => {
+    if (pris < 0 || e.touches.length > 1) return; const dy = fy - e.touches[0].clientY, d = Math.sign(dy); if (!d) return;
+    if (!pris) { if (Math.abs(fx - e.touches[0].clientX) > Math.abs(dy) * 1.2 || !e.cancelable || !dedans(d)) { pris = -1; return; } pris = 1; }
+    e.preventDefault(); const now = performance.now(); if (!fait && Math.abs(dy) > 14 && pret(now)) { fait = true; pas(d, now); }
+  };
+  addEventListener('touchstart', pose, { passive: true });
+  addEventListener('keydown', e => {
+    const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!d || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement?.tagName) || !dedans(d)) return;
+    e.preventDefault(); const now = performance.now(); if (pret(now)) pas(d, now);
+  });
+  return { mesure, tic(now) {
+    /* the finger is listened to only around the scene: everywhere else the phone scrolls by itself, without asking the page */
+    const pres = S.length > 2 && scrollY < S[fin()] + H * .5; if (pres !== mis) { mis = pres; document[mis ? 'addEventListener' : 'removeEventListener']('touchmove', glisse, { passive: false }); }
+    if (!va) return; const q = clamp((now - va.t) / va.d), y = mix(va.de, va.a, va.f(q)); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }); if (q >= 1) { va = null; run.but = null; }
+  } };
+})(); marches?.mesure();
+
 const tete = $('.tete'), accueil = document.body.classList.contains('accueil'), bord = $('meta[name="theme-color"]'); let prev = scrollY, zone = null, clair = false, peint = 0, avant = 0, lent = 16, pas = 30, palier = 4e3;
 function frame(now) {
-  lenis?.raf(now); const y = scrollY;
+  marches?.tic(now); lenis?.raf(now); const y = scrollY;
   for (const a of actes) if (y + H * 1.6 > a.top && y < a.top + a.h + H * .4) a.run(clamp((y - a.top) / Math.max(1, a.h - a.v)), now);
   let t = null; for (const z of zones) if (z.top < y + H * .55 && z.top + z.h > y + H * .45) t = z;
   if (t && t !== zone) { zone = t; const d = t.el.dataset; d.lum.split(',').forEach((c, i) => tete.style.setProperty('--l' + (i + 1), c)); if (d.encre) { tete.style.setProperty('--encre', d.encre); tete.style.setProperty('--vif', d.vif); } if (lumiere) { lumiere.set(d.lum.split(','), +d.force); if (calm) for (let i = 0; i < 90; i++) lumiere.draw(9, 0); } }
