@@ -208,8 +208,9 @@ const ACTES = {
   chute(el) {
     const N = 72, sc = $('.scene', el), cv = $('canvas', el), toile = peintre(cv), img = $('.gants img', el), box = $('.gants', el), txt = $('.cote', el), poem = $('.poeme', el), h = $('.geant', el), air = new Vent($$('.l', h)), s = suite('plume', N), m = JSON.parse(cv.dataset.pose); s.penche = JSON.parse(cv.dataset.penche); let cur = 0, side = 0, k1 = -1, r1 = -1, u = 1, vw = 1, vh = 1, L = null;
     new IntersectionObserver((e, o) => e[0].isIntersecting && (s.load(), o.disconnect()), { rootMargin: '200% 0px' }).observe(el);
-    const run = p => {
-      s.vu = performance.now(); const f = seg(p, 0, .64); cur += (f - cur) * .16; if (Math.abs(f - cur) < .0004) cur = f; toile.put(s, cur * (N - 1));
+    const run = q => {
+      const p = Math.min(1, .05 + q * 1.2);   // everything comes a little sooner than the scroll, and stays longer at the end
+      s.vu = performance.now(); const f = seg(p, 0, .64); cur += (f - cur) * .22; if (Math.abs(f - cur) < .0004) cur = f; toile.put(s, cur * (N - 1));
       const S = L.S, T = L.T, k = 1 - cur, sw = Math.sin(2 * Math.PI * 1.75 * k ** .85) * Math.min(1, k * 2.2), x = (S ? -4 : -30) * out(k) + sw * (S ? 13 : 9), y = -(74 * k ** 1.1 + 34 * k ** 9), z = mix(1, 1.16, k), pris = seg(cur, .985, 1), r = ease(Math.min(seg(p, .63, .88), pris)) * 190;
       cv.style.transform = `translate(${(u * m.x + x * vw).toFixed(1)}px, ${(u * m.y + y * vh).toFixed(1)}px) scale(${z.toFixed(4)})`; if (r !== r1) { r1 = r; img.style.setProperty('--r', r.toFixed(1) + '%'); } cv.style.opacity = 1 - seg(p, .80, .88) * pris;
       if (S || T) { poem.classList.add('la'); poem.classList.toggle('parti', p > .34); }
@@ -418,7 +419,7 @@ for (const el of $$('.manege')) {
   const s = suite(el.dataset.suite, n, i => { const p = pose(i); return p % 1 ? 'd' + chiffre(p - .5) : chiffre(p); }); s.penche = JSON.parse(cv.dataset.penche); mesure(); addEventListener('resize', mesure);
   const but = juste(+el.dataset.vers), bas = Math.max(0, Math.round(rang(but * (N - 1))) - 5), arrive = []; for (const k of [4, 2, 1]) for (let i = n - 1; i >= bas; i -= k) if (!arrive.includes(i)) arrive.push(i);
   let q = +el.dataset.depart || 0, aim = q, px = null, seen = false, dit = -1; const paint = () => { q += (aim - q) * (px === null ? .035 : .16); if (Math.abs(aim - q) < 3e-4) q = aim; toile.put(s, rang(q * (N - 1))); if (q !== dit) { dit = q; el.style.setProperty('--q', q.toFixed(4)); } if (seen) requestAnimationFrame(paint); };
-  new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !seen) { seen = true; s.load(arrive.length * .6 / n, arrive).then(() => { if (!el.lance && !calm) { el.lance = true; setTimeout(() => { if (px === null) aim = but; }, 700); } }); paint(); } else if (!v) seen = false; }, { rootMargin: '-10% 0px' }).observe(el);
+  new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !seen) { seen = true; s.load(arrive.length * .6 / n, arrive).then(() => { if (!el.lance && !calm) { el.lance = true; setTimeout(() => { if (px === null) aim = but; }, 300); } }); paint(); } else if (!v) seen = false; }, { rootMargin: '-10% 0px' }).observe(el);
   el.addEventListener('pointerdown', e => { px = e.clientX; el.setPointerCapture(e.pointerId); }); el.addEventListener('pointermove', e => { if (px === null || !e.buttons) return; s.reste(); aim = clamp(aim + (e.clientX - px) / el.clientWidth * 1.15); px = e.clientX; r.value = aim * 100; }); for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { aim = juste(aim); });
   r.addEventListener('input', () => { s.reste(); aim = juste(r.value / 100); px = 0; });
 }
