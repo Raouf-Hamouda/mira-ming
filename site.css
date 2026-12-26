@@ -1,5 +1,8 @@
-@font-face { font-family: Newsreader; src: url(fonts/newsreader.woff2) format('woff2'); font-weight: 200 500; font-display: swap; }
-@font-face { font-family: Newsreader; src: url(fonts/newsreader-italic.woff2) format('woff2'); font-weight: 200 400; font-style: italic; font-display: swap; }
+/* the letters the site needs, then the rare ones, fetched only by a page that holds one of them (see polices.py) */
+@font-face { font-family: Newsreader; src: url(fonts/newsreader.woff2) format('woff2'); font-weight: 200 400; font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+152-153, U+178, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+202F, U+2039-203A, U+20AC; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-plus.woff2) format('woff2'); font-weight: 200 400; font-display: swap; unicode-range: U+100-151, U+154-177, U+179-17F, U+2C6, U+2DA, U+2DC, U+2190-2193; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-italic.woff2) format('woff2'); font-weight: 200 400; font-style: italic; font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+152-153, U+178, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+202F, U+2039-203A, U+20AC; }
+@font-face { font-family: Newsreader; src: url(fonts/newsreader-italic-plus.woff2) format('woff2'); font-weight: 200 400; font-style: italic; font-display: swap; unicode-range: U+100-151, U+154-177, U+179-17F, U+2C6, U+2DA, U+2DC, U+2190-2193; }
 @font-face { font-family: 'Noto Serif SC'; src: url(fonts/noto-serif-sc.woff2) format('woff2'); font-weight: 200 500; font-display: swap; unicode-range: U+2E80-FFEF; }
 @font-face { font-family: 'Noto Serif SC'; src: url(fonts/noto-serif-sc-nom.woff2) format('woff2'); font-weight: 200 500; font-display: swap; unicode-range: U+4E2D, U+5411, U+6587, U+660E; }   /* 向明 and 中文: all that the French and English pages need */
 
@@ -47,6 +50,7 @@ p { text-wrap: pretty; }
 
 /* the light: a cut stone behind every page (drawn in site.js), or a still gradient */
 .lumiere { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; z-index: -1; pointer-events: none; }
+.ciel { display: contents; }
 :root:not(.stone) .lumiere { opacity: .345; background: radial-gradient(60% 70% at 88% 12%, var(--l1), transparent 70%), radial-gradient(55% 60% at 12% 30%, var(--l3), transparent 70%), radial-gradient(70% 60% at 70% 96%, var(--l2), transparent 70%), radial-gradient(50% 50% at 30% 90%, var(--l4), transparent 70%); }
 /* the same light inside the largest words */
 .lumi { background: linear-gradient(104deg, var(--l1), var(--l4) 30%, var(--l2) 58%, var(--l3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -125,6 +129,8 @@ figcaption span { color: var(--vif); }
 .bijou canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .papillon .net { position: absolute; left: 0; top: 10%; width: 100%; aspect-ratio: 1; }
 .fils { position: absolute; left: 0; top: 0; pointer-events: none; } .fils canvas { position: absolute; left: 0; top: 0; max-width: none; }
+/* the first moments of the home page: the letters and the flight come before all the rest (see libere in site.js) */
+.tot .envol .net { display: none; } .tot :is(.poeme, i) { font-style: normal; } .tot :is(.parole, .chute) img { translate: 0 6000px; }
 .papillon .net.non { opacity: .002; }  /* never quite zero: the browser keeps it painted, ready for the landing */
 .legende { position: absolute; bottom: 4.4vh; max-width: 21em; }
 .legende .mat { display: block; margin-top: .3em; }
@@ -256,7 +262,7 @@ figcaption span { color: var(--vif); }
 
 /* the one button of the site: solid, straight, with a drawn arrow */
 .bouton { display: inline-flex; align-items: center; justify-content: space-between; gap: 2.2em; min-height: 58px; padding: .5em 1.4em; background: var(--encre); color: #fff; line-height: 1.2; transition: background .4s; }
-.bouton i { position: relative; flex: none; width: 27px; height: 1px; background: currentColor; transition: transform .7s var(--pose); }
+.bouton i { font-style: normal; position: relative; flex: none; width: 27px; height: 1px; background: currentColor; transition: transform .7s var(--pose); }
 .bouton i::after { content: ''; position: absolute; right: 0; top: -3.5px; width: 8px; height: 8px; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); }
 @media (hover: hover) { .bouton:hover { background: var(--vif); } .bouton:hover i { transform: translateX(7px); } }
 
@@ -407,7 +413,8 @@ figcaption span { color: var(--vif); }
   .tete { --logo: 116px; --barre: calc(76px + env(safe-area-inset-top)); padding: calc(16px + env(safe-area-inset-top)) var(--marge) 12px; align-items: center; }
   .menu-bouton { display: block; position: relative; z-index: 2; padding: 8px 0; transition: transform .8s var(--pose); } .voile .menu-bouton { transform: translateY(-8px); }
   .volet { position: fixed; inset: 0; height: 100dvh; background: #fff; background: radial-gradient(75% 42% at 100% 24%, color-mix(in srgb, var(--l3) 17%, transparent), transparent), radial-gradient(90% 40% at 0% 62%, color-mix(in srgb, var(--l4) 12%, transparent), transparent), radial-gradient(90% 42% at 88% 104%, color-mix(in srgb, var(--l1) 15%, transparent), transparent), #fff; color: var(--encre); display: flex; flex-direction: column; justify-content: flex-end; gap: 4vh; padding: 100px var(--marge) calc(26px + env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
-  .volet::before { content: ''; position: absolute; right: -9vw; top: 9vh; width: 78vw; aspect-ratio: 1; background: url(img/p-reve-du-papillon-2-560.webp) center / contain no-repeat; background-image: image-set(url(img/p-reve-du-papillon-2-900.avif) type('image/avif'), url(img/p-reve-du-papillon-2-560.webp) type('image/webp')); transform: translate(12vw, 6vh) rotate(16deg); transition: transform 1.6s var(--pose); }
+  .volet::before { content: ''; position: absolute; right: -9vw; top: 9vh; width: 78vw; aspect-ratio: 1; transform: translate(12vw, 6vh) rotate(16deg); transition: transform 1.6s var(--pose); }
+  .menu-pret .volet::before { background: url(img/p-reve-du-papillon-2-560.webp) center / contain no-repeat; background-image: image-set(url(img/p-reve-du-papillon-2-900.avif) type('image/avif'), url(img/p-reve-du-papillon-2-560.webp) type('image/webp')); }
   .ouvert .volet { opacity: 1; visibility: visible; } .ouvert .volet::before { transform: none; }
   .ouvert.tete { color: var(--encre); transform: none; } .ouvert .logo { opacity: 1 !important; }
   .logo { position: relative; z-index: 2; } .voile .logo svg { transform: translateY(-3px) scale(.84); }
@@ -546,4 +553,21 @@ figcaption span { color: var(--vif); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: .01ms !important; animation: none !important; }
   .pose, .lignes > span > span { opacity: 1; transform: none; } .parole .m, .parole .mini { opacity: 1; transform: none; } .signature { clip-path: none; }
+}
+
+/* ---- the edges of an iPhone ----
+   Its browser shows the page behind the clock and behind its own bar at the foot, unless something is pinned to that edge: then it paints a plain band there. So on a touch screen nothing touches the edge:
+   the light belongs to the page and is taller than the window on both sides, the header stands seven points lower and only its ground reaches the top, and when it has gone away it is really gone */
+@media (hover: none) and (pointer: coarse) {
+  body { position: relative; min-height: 100svh; }
+  .ciel { display: block; position: absolute; inset: -90px 0 0; z-index: -1; overflow: clip; pointer-events: none; }
+  .lumiere { display: block; position: sticky; inset: auto; top: -90px; height: calc(100vh + 180px); height: calc(100lvh + 180px); }
+  .saut { position: absolute; }
+  .tete { top: 7px; margin-top: 0; transition: transform .8s var(--pose), color .5s, visibility 0s; }
+  .tete > * { translate: 0 -7px; } .tete > .volet { translate: none; }
+  .tete::before { top: 0; height: calc(var(--barre) - 7px); transition: opacity .3s, top 0s .3s, height 0s .3s, --l1 1.2s, --l2 1.2s, --l3 1.2s, --l4 1.2s; }
+  .tete.voile:not(.clair)::before { top: -7px; height: var(--barre); transition: opacity .3s, --l1 1.2s, --l2 1.2s, --l3 1.2s, --l4 1.2s; }
+  .tete.haut:not(:focus-within, .ouvert) { visibility: hidden; transition: transform .8s var(--pose), color .5s, visibility 0s .8s; }
+  /* the dark scenes carry their colour on below the screen */
+  .entier { background: #0e1017; } .baiser.plein { background: #6d0d1c; }
 }

@@ -8,6 +8,10 @@ for (const t of ['touchstart', 'touchmove']) addEventListener(t, e => { const f 
 
 /* the strength of the light: 15 % above its first level, and now and then it comes slowly back down to it */
 const souffle = t => { if (calm) return 1.15; const v = .5 + .5 * Math.sin(t * .24 + .7 * Math.sin(t * .073)); return 1.15 - .15 * v * v * v; };
+/* on the home page all that is not on the first screen waits until the butterfly has come (class tot, put there by the first line of the page) */
+const libere = () => root.classList.remove('tot');
+/* the speed of this connection, in KB a second, seen on the files that brought the page. Files kept from an earlier visit count as fast */
+const debit = () => { const L = performance.getEntriesByType('resource').filter(r => r.transferSize > 3e3); return L.length < 2 ? 1e4 : L.reduce((n, r) => n + r.transferSize, 0) / Math.max(1, Math.max(...L.map(r => r.responseEnd)) - Math.min(...L.map(r => r.responseStart))); };
 let remue = -1e4; addEventListener('scroll', () => { remue = performance.now(); }, { passive: true });   // when the page last moved
 
 /* smooth wheel on computers, native scroll on phones */
@@ -22,7 +26,7 @@ class Suite {
   constructor(name, n, nom) { this.n = n; this.nom = nom ?? (i => String(i).padStart(3, '0')); this.dir = `${root.dataset.base}seq/${name}/${small() || ecran.h < 480 ? 'p' : 'g'}/`; this.wait = []; this.zero(); }
   zero() { this.src = Array(this.n); this.img = Array(this.n); this.ok = Array(this.n).fill(false); this.busy = new Set(); this.done = 0; this.at = 0; this.sens = 1; this.started = false; this.tous = false; this.but = this.n; }
   load(q = .25, order = null) {
-    const ready = new Promise(go => this.wait.push([Math.ceil(q * this.n), go])); this.check(); if (this.started) return ready; this.started = true; this.t0 = performance.now(); if (!order) { this.tous = true; order = this.large(); } this.but = order.length; this.demande = new Set(order); this.va(order); return ready;
+    const ready = new Promise(go => this.wait.push([Math.ceil(q * this.n), go])); this.check(); if (this.started) return ready; this.started = true; this.t0 = performance.now(); if (!order) { this.tous = true; order = this.large(); } this.but = order.filter(i => i >= 0).length; this.demande = new Set(order); this.va(order); return ready;
   }
   /* far apart first, then closer and closer */
   large() { const seen = new Set(), order = []; for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < this.n; i += s) if (!seen.has(i)) seen.add(i), order.push(i); order.splice(1, 0, ...order.splice(order.indexOf(this.n - 1), 1)); return order; }
@@ -30,13 +34,13 @@ class Suite {
   reste() { if (!this.started || this.tous) return; this.tous = true; const order = this.large().filter(i => !this.demande.has(i)); this.but += order.length; this.va(order); }
   va(order) {
     const src = this.src; let k = 0;
-    const next = async () => { if (k >= order.length || src !== this.src) return; const i = order[k++], url = `${this.dir}${this.nom(i)}${await leger}`;
+    const next = async () => { while (typeof order[k] === 'function') order[k++](); if (k >= order.length || src !== this.src) return; const i = order[k++], url = `${this.dir}${this.nom(i)}${await leger}`;
       try { src[i] = await fetch(url).then(r => r.blob()); } catch { const im = new Image(); im.src = url; await im.decode().then(() => { this.img[i] = im; this.ok[i] = true; }).catch(() => {}); }
-      if (src !== this.src) return; this.done++; if (this.done === 12 && this.vol && (order.length - 12) * (performance.now() - this.t0) / 12 > 4500) { const l = order.splice(k).filter(j => !((j - order[0]) % 2) || j === this.n - 1); order.push(...l); this.but = order.length; } this.ahead(); this.check(); next(); }; for (let j = 0; j < 8; j++) next();
+      if (src !== this.src) return; this.done++; if (this.done === 12 && this.vol && (order.length - 12) * (performance.now() - this.t0) / 12 > 4500) { const l = order.splice(k).filter(j => !(j >= 0) || !((j - order[0]) % 2) || j === this.n - 1); order.push(...l); this.but = order.filter(i => i >= 0).length; } this.ahead(); this.check(); next(); }; for (let j = 0; j < (this.vol ? 16 : 8); j++) next();
   }
-  /* in play order between two images; the rest is known to come in time when it arrives faster than it is shown */
+  /* in play order between two images; the rest (and what else must be there at the end) is known to come in time when it arrives faster than it is shown */
   suivi(a, b) { const r = []; for (let i = a; i <= b; i += 8) r.push(i); for (let i = a; i <= b; i++) if ((i - a) % 8) r.push(i); return r; }
-  assez(s) { return this.done >= this.but || (this.done > 14 && (this.but - this.done) * (performance.now() - this.t0) / this.done < s * 800); }
+  assez(s, plus = 0) { const r = this.but - this.done + plus; return r <= 0 || (this.done > 14 && r * (performance.now() - this.t0) / this.done < s * 800); }
   check() { this.wait = this.wait.filter(([n, go]) => this.done < n || (go(this), false)); }
   ahead() {
     const all = this.tout, src = this.src, [av, ar] = this.vol ? [22, 3] : [12, 5], here = j => all || ((j - this.at) * this.sens <= av && (j - this.at) * this.sens >= -ar);
@@ -143,7 +147,8 @@ const ACTES = {
     const phrase = $('.parole p'), sous = V.pars.map((t, i) => t[1] + (V.boites.pars[i][1] + V.boites.pars[i][3]) / 20); for (let i = ND - 2; i >= 0; i--) sous[i] = Math.max(sous[i], sous[i + 1]); let dessous = 1e9;
     const pousse = () => { const lim = (dessous - scrollY - (small() ? 30 : 52) - box.offsetTop) / box.clientWidth - .125; let i = Math.ceil(x); while (i < ND - 1 && sous[i] > lim) i++; return i - x; };
     /* the still butterfly, prepared once at the size of the canvas: first image of the resting film */
-    const fixe = async () => { await net.decode(); toile.fixe = await fetch(net.currentSrc).then(r => r.blob()).then(b => createImageBitmap(b, { resizeWidth: cv.width, resizeQuality: 'high' })); }; let large = 0; const mesure = () => { if (phrase) dessous = phrase.getBoundingClientRect().top + scrollY; const B = box.getBoundingClientRect(), S = small() || debout(), pris = box.style.transform; if (!pris) mots = li.map(l => { const b = $('b', l).getBoundingClientRect(), f = parseFloat(getComputedStyle($('b', l)).fontSize), d = l.classList.contains('d'); l.pt = S ? [parseFloat(l.style.getPropertyValue('--mpx')), parseFloat(l.style.getPropertyValue('--mpy'))] : [parseFloat(l.style.getPropertyValue('--px')), parseFloat(l.style.getPropertyValue('--py'))]; return S ? [b.left - B.left + f * .55, b.top - B.top + f * .1 - 8] : [d ? b.left - B.left - 12 : b.right - B.left + 12, b.top - B.top + f * .52]; }); fils.forEach(f => { f.sens = S ? 'v' : 'h'; }); const k = box.clientWidth * (small() || debout() ? 1.06 : 1.16); if (k === large) return; large = k; if (toile.taille(k) || !toile.fixe) fixe().catch(() => {}); };
+    const venu = new Promise(go => net.complete && net.naturalWidth ? go() : net.addEventListener('load', go, { once: true })).then(() => net.decode().catch(() => {})); let la_ = false; venu.then(() => { la_ = true; });
+    const fixe = async () => { await venu; toile.fixe = await fetch(net.currentSrc).then(r => r.blob()).then(b => createImageBitmap(b, { resizeWidth: cv.width, resizeQuality: 'high' })); }; let large = 0; const mesure = () => { if (phrase) dessous = phrase.getBoundingClientRect().top + scrollY; const B = box.getBoundingClientRect(), S = small() || debout(), pris = box.style.transform; if (!pris) mots = li.map(l => { const b = $('b', l).getBoundingClientRect(), f = parseFloat(getComputedStyle($('b', l)).fontSize), d = l.classList.contains('d'); l.pt = S ? [parseFloat(l.style.getPropertyValue('--mpx')), parseFloat(l.style.getPropertyValue('--mpy'))] : [parseFloat(l.style.getPropertyValue('--px')), parseFloat(l.style.getPropertyValue('--py'))]; return S ? [b.left - B.left + f * .55, b.top - B.top + f * .1 - 8] : [d ? b.left - B.left - 12 : b.right - B.left + 12, b.top - B.top + f * .52]; }); fils.forEach(f => { f.sens = S ? 'v' : 'h'; }); const k = box.clientWidth * (small() || debout() ? 1.06 : 1.16); if (k === large) return; large = k; if (toile.taille(k) || !toile.fixe) fixe().catch(() => {}); };
     let etat = 'loin', t0 = performance.now(), from = 0, x = 0, vite = 1, last = performance.now(), gust = 0, tour = 0, haut = false, pw = 0, dit = -1, ici = null, mots = [];
     /* its postures along the scene: small, so that nothing it says is ever covered */
     const GRAND = [[0, [1, 0, 0, 0, 0, 0]], [.15, [1.13, -1, -6, -2, 0, 0]], [.23, [1.16, -3, -15, -6, .004, 0]], [.31, [1.17, 2.5, -17, 5, .004, 0]], [.39, [1.17, 3.5, 13, 8, -.004, 0]], [.48, [1.17, -3, 16, -7, -.004, 0]], [.62, [1.16, 0, 0, 0, 0, 0]], [1, [1.16, 0, 0, 0, 0, 0]]];
@@ -153,20 +158,28 @@ const ACTES = {
     const debut = () => { let i = 0; while (i < NA - 90 && !la(V.arrive, V.boites.arrive, i)) i++; return Math.max(0, i - 3); }, fin = () => { let i = ND - 1; while (i > 60 && !la(V.pars, V.boites.pars, i)) i--; return Math.min(ND - 1, i + 2); };
     const suit = T => { const i = Math.min(T.length - 1, Math.floor(x)), j = Math.min(T.length - 1, i + 1), f = x - i, k = box.clientWidth, X = mix(T[i][0], T[j][0], f) * k; box.style.transform = `translate3d(${X.toFixed(2)}px, ${(mix(T[i][1], T[j][1], f) * k).toFixed(2)}px, 0)`; return innerWidth / 2 + X; };
     /* it lands with the speed its wings had in the air */
-    const pose = (a = 48) => { etat = 'pose'; box.style.transform = ''; box.style.opacity = ''; w.a = a; w.v = a ? -250 : 0; w.beat = null; if (!mots.length) mesure(); w.next = performance.now() + 2400; };
-    const descend = () => { const r = [48, 40, 32, 24, 16, 8, 0]; for (let i = NP - 1; i >= 0; i--) if (i % 8 || i > 48) r.push(i); return r; }, quitte = () => { if (!D.started && !econome) D.load(.25, D.suivi(0, fin())); };
-    if (calm || scrollY > innerHeight * 2.5) { etat = 'pose'; w.next = 1e12; } else hide(true);
+    const pose = (a = 48) => { etat = 'pose'; box.style.transform = ''; box.style.opacity = ''; w.a = a; w.v = a ? -250 : 0; w.beat = null; if (!mots.length) mesure(); w.next = performance.now() + 2400; montre(); setTimeout(libere, 420); };
+    const montre = () => { net.style.display = 'block'; };   // the still one is asked for
+    const descend = () => { const r = [48, 40, 32, 24, 16, 8, 0]; return [...r, montre, ...P.large().filter(i => !r.includes(i))]; }, quitte = () => { if (!D.started && !econome) D.load(.25, D.suivi(0, fin())); };
+    /* the flight that suits the connection: whole; one image out of two, its shadow first; or none, and the still butterfly at once. The letters always come before it */
+    let part_ = false; const lancer = async () => {
+      part_ = true; await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1200))]); const v = debit(); if (v < 110) { econome = true; montre(); return; } if (v < 500) await planches.vol.catch(() => {});
+      let L = A.suivi(from, NA - 1); if (L.length * (/p\/$/.test(A.dir) ? 10.5 : 17.6) / v > 4) L = L.filter(i => !((i - from) % 2) || i === NA - 1);
+      A.load(.25, [...L, () => { if (!P.started) P.load(.25, descend()); }]); part_ = false;
+    };
+    if (calm || scrollY > innerHeight * 2.5) { etat = 'pose'; w.next = 1e12; } else hide(true); if (calm || econome || scrollY > 9) libere();
     const run = (p, now) => {
       const dt = Math.min(.05, (now - last) / 1000), S = small() || debout(); last = now; if (Math.abs(p - pw) > .0012) { haut = p < pw; pw = p; }
       const but = run.but, n = li.length, part = but === (S ? n : 1) + 1;   // where a firm step takes the page: the name (0), a material (from 1) or the sentence, for which the butterfly leaves at once
       const dehors = but !== null ? part || haut && dessous - scrollY < innerHeight * .8 : p > (S ? haut ? .785 : .665 : haut ? .765 : .695);   // on the way back up it returns as soon as the sentence has left its place
+      if (p > .004 && root.classList.contains('tot')) { montre(); libere(); }
       if (part && etat === 'pose' && w.beat) { w.beat = null; w.next = now + 9e3; }
       if (etat === 'loin' && tour) {   // gone once already: it comes back along the same way, its pictures are there. If they were given back, it is simply there
         hide(true); if (haut && !D.started && !econome) D.load(.25, D.suivi(0, fin())); if (!dehors) { if (D.ok.some(Boolean) && faible < 2) { etat = 'revient'; x = Math.min(ND, D.but) - 1; D.at = x; D.sens = -1; D.ahead(); } else { pose(0); box.animate([{ opacity: 0 }, { opacity: 1 }], 380); } }
-      } else if (etat === 'loin') { hide(true); if (dehors) t0 = now; else { if (!A.started && !econome) { from = tour ? Math.max(60, debut()) : debut(); A.load(.25, A.suivi(from, NA - 1)); } if (!P.started && A.done > A.but * .6) P.load(.25, descend()); const s = (NA - from) / 60; if (!econome) A.near(from); if (A.ombre.img !== undefined && P.ombre.img !== undefined && A.assez(s) && A.ok[from] && A.ok[from + 6]) { etat = 'arrive'; x = gust = from; vite = 1; } else if (now - t0 > (p > .1 ? 1200 : 6500) || econome) { pose(); w.a = w.v = 0; w.next = now + 9e3; } } }
+      } else if (etat === 'loin') { hide(true); if (dehors) t0 = now; else { if (!A.started && !part_ && !econome) { from = tour ? Math.max(60, debut()) : debut(); lancer(); } const s = (NA - from) / 60; if (A.started) A.near(from); if (A.ombre.img !== undefined && P.ombre.img !== undefined && A.assez(s, 2 * Math.max(0, 7 - P.done)) && A.ok[from] && A.ok[from + 6]) { etat = 'arrive'; x = gust = from; vite = 1; } else if (now - t0 > (p > .1 ? 1200 : 6500) || econome && la_) { pose(); w.a = w.v = 0; w.next = now + 9e3; if (econome) box.animate([{ opacity: 0 }, { opacity: 1 }], 600); } } }
       if (etat === 'arrive') { vite += ((p > .05 ? 2 : 1) - vite) * Math.min(1, dt * 5); x += dt * 60 * vite; if (x >= NA - 1) { pose(); air.souffle(innerWidth / 2, 1.5, 420); quitte(); } else { const X = suit(V.arrive); box.style.opacity = tour ? seg(x - from, 0, 10) : ''; toile.put(A, x); if (x - gust > 10) { gust = x; if (X > 0 && X < innerWidth) air.souffle(X, .42, 230); } } }
       if (etat === 'pose') {
-        D.vu = P.vu = now; if (p > .004) quitte(); const a = calm ? 0 : w.step(now, dt, p > .03, voisin(box)); if (a > .25 && toile.put(P, a / 52 * (NP - 1), true)) hide(true); else { hide(false); toile.vide(); }
+        D.vu = P.vu = now; if (p > .004) quitte(); const a = calm || econome && !P.done ? 0 : w.step(now, dt, p > .03, voisin(box)); if (a > .25 && toile.put(P, a / 52 * (NP - 1), true)) hide(true); else if (la_) { hide(false); toile.vide(); } else if (!econome) toile.put(P, 0);   // until the still one is there, the last picture of the film stays
         if (dehors && a < .6 && !calm && !econome) { if (D.near(0) >= 0) { etat = 'pars'; x = 0; hide(true); } }
       }
       if (etat === 'pars' && !dehors && haut) etat = 'revient';
@@ -248,7 +261,7 @@ const ACTES = {
 };
 
 /* what this machine can do, measured on the light: 0 all of it, 1 a small graphics card, 2 none; and a visitor who saves data or is on a very slow line gets the still butterfly at once */
-let faible = 0; const reseau = navigator.connection, econome = !!reseau && (reseau.saveData || /2g/.test(reseau.effectiveType));
+let faible = 0; const reseau = navigator.connection; let econome = !!reseau && (reseau.saveData || /2g/.test(reseau.effectiveType));   // no film for who counts every byte, or waits for it
 
 /* ---- the light of the page: a cut stone, close up, turning slowly. Rays enter by a facet, bend, bounce inside and leave towards four soft coloured lights. Mixed in OKLab, laid on white. */
 const lumiere = (() => {
@@ -305,7 +318,7 @@ const lumiere = (() => {
 /* ---- one loop for everything */
 const actes = $$('[data-acte]').map(el => { const run = ACTES[el.dataset.acte]?.(el); return { el, run, sc: $('.scene', el) }; }).filter(a => a.run), zones = $$('[data-lum]:not(.lumiere)').map(el => ({ el })), sombres = $$('.fonce, .baiser').map(el => ({ el }));
 let H = 0, marches = null; const measure = () => { H = innerHeight; for (const a of actes) a.run.mesure?.(); for (const a of [...actes, ...zones, ...sombres]) { const b = a.el.getBoundingClientRect(); a.top = b.top + scrollY; a.h = b.height; a.v = a.sc?.offsetHeight ?? H; } marches?.mesure(); };
-measure(); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure); new ResizeObserver(measure).observe(document.body);
+measure(); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure); document.fonts?.addEventListener?.('loadingdone', measure); new ResizeObserver(measure).observe(document.body);
 if (lumiere) { const d = lumiere.cv.dataset; lumiere.set(d.lum.split(','), +d.force); lumiere.draw(performance.now() / 1000, scrollY / innerHeight); }
 /* ---- the first scene is read one gesture at a time: wheel, finger or key, the page goes to the next stop and holds there until what it shows has been seen. A strong gesture cannot jump over a material */
 marches = (() => {
@@ -383,7 +396,9 @@ new MutationObserver(ms => { for (const m of ms) if (m.target.matches('[data-ten
 if (!econome) { const devant = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const i = e.target; devant.unobserve(i); i.loading = 'eager'; i.decode?.().catch(() => {}); } }, { rootMargin: '80% 0px 280% 0px' }), amorce = () => { removeEventListener('scroll', amorce); $$('img[loading="lazy"]').forEach(i => devant.observe(i)); }; scrollY > 9 ? amorce() : addEventListener('scroll', amorce, { passive: true }); }
 
 /* ---- menu on phones */
-const mb = $('.menu-bouton'); mb?.addEventListener('click', () => { const o = tete.classList.toggle('ouvert'); mb.setAttribute('aria-expanded', o); mb.textContent = o ? mb.dataset.ferme : mb.dataset.ouvre; o ? lenis?.stop() : lenis?.start(); document.body.style.overflow = o ? 'hidden' : ''; });
+/* its picture comes when the page is there and calm, or at once under a finger */
+const menuPret = () => root.classList.add('menu-pret'), calmement = setInterval(() => { if (document.readyState === 'complete' && !root.classList.contains('tot') && performance.now() - remue > 700) { clearInterval(calmement); setTimeout(menuPret, 1200); } }, 400);
+const mb = $('.menu-bouton'); mb?.addEventListener('pointerdown', menuPret); mb?.addEventListener('focus', menuPret); mb?.addEventListener('click', () => { const o = tete.classList.toggle('ouvert'); mb.setAttribute('aria-expanded', o); mb.textContent = o ? mb.dataset.ferme : mb.dataset.ouvre; o ? lenis?.stop() : lenis?.start(); document.body.style.overflow = o ? 'hidden' : ''; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) mb.click(); });
 
 /* ---- the piece travels to its page */
